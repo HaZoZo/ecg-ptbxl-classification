@@ -7,4 +7,5 @@ seaborn>=0.12
 tensorflow>=2.15        # deep-learning models (Keras)
 tensorboard>=2.15       # experiment tracking
 gradio>=4.0             # demo app (app/)
+gdown                   # downloads the shared data folder on Colab
 jupyter

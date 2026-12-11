@@ -72,13 +72,23 @@ Test set = fold 10 (2,158 ECGs). Decision thresholds tuned on fold 9. Full table
 ## Setup
 
 ### Google Colab (recommended: free GPU)
+1. **Open a notebook directly from GitHub**, e.g.
+   https://colab.research.google.com/github/HaZoZo/ecg-ptbxl-classification/blob/main/notebooks/01_eda.ipynb
+2. For a GPU: **Runtime → Change runtime type → T4 GPU**. Then **Runtime → Run all**.
+
+The first cell clones the repository, installs the requirements and gets the data, trying in this order:
+1. downloads the team's [`ptbxl_packed` folder](https://drive.google.com/drive/folders/1P8VCy1SXN_Wal34bkS1X5AFfVKT3TCwx) (249 MB) by its link with `gdown`, then rebuilds the data from it (≈ 2–3 min);
+2. if that fails, mounts your Google Drive and looks for `ptbxl_packed` in *My Drive* (for a folder shared with you: in Drive, right-click it → **Organize → Add shortcut → My Drive**);
+3. otherwise, downloads PTB-XL from PhysioNet (1.7 GB).
+
+Manual equivalent:
 ```python
-!git clone https://github.com/HaZoZo/ecg-ptbxl-classification.git repo
+!git clone -q https://github.com/HaZoZo/ecg-ptbxl-classification.git repo
 %cd repo
 !pip -q install -r requirements.txt
-!python data/download_ptbxl.py          # ~1.7 GB download, then builds the cache (a few minutes)
+!gdown --folder https://drive.google.com/drive/folders/1P8VCy1SXN_Wal34bkS1X5AFfVKT3TCwx -O data/raw/packed_download
+!python data/download_ptbxl.py --packed data/raw/packed_download/ptbxl_packed
 ```
-Every notebook also starts with a cell that does this automatically on Colab (set `REPO_URL` once).
 
 ### Local (Anaconda)
 ```bash
@@ -89,7 +99,7 @@ python data/download_ptbxl.py --packed "path/to/ptbxl_packed"
 ```
 Then open the notebooks in Jupyter or VS Code.
 
-> The automatic download from PhysioNet (`python data/download_ptbxl.py` with no option) has not yet been tested on Colab. If it fails, download the zip in a browser, upload it to Google Drive, and use `--zip`.
+> Not yet tested on Colab: the `gdown` download, the Drive mount and the PhysioNet download (they cannot be reached from the environment where the code was developed). The `--packed` rebuild itself was tested on the full dataset.
 
 ## How to add a model (for every team member)
 
