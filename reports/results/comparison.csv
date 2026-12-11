@@ -1,0 +1,3 @@
+model,test_macro_auc,test_macro_f1,auc_NORM,auc_MI,auc_STTC,auc_CD,auc_HYP,val_macro_auc,family,input,train_time_s
+baseline_logreg_features,0.8639,0.6543,0.8816,0.8303,0.8762,0.8576,0.8739,0.871,classical,196 hand-crafted features,2
+baseline_random_forest_features,0.8623,0.6461,0.8896,0.8273,0.8739,0.8398,0.8812,0.8795,classical,196 hand-crafted features,28

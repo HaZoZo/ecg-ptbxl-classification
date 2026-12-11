@@ -1,0 +1,27 @@
+# Data: never commit the dataset (1.7 GB). Use data/download_ptbxl.py
+data/raw/
+data/processed/
+ptbxl_packed/
+*.zip
+
+# Large model files: store on Google Drive / Hugging Face and link them in models/README.md
+models/*.keras
+models/*.h5
+models/*.pt
+
+# Experiment logs
+logs/
+runs/
+wandb/
+mlruns/
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+env/
+
+# OS
+.DS_Store
+Thumbs.db
