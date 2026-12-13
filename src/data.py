@@ -110,10 +110,12 @@ def unpack_packed(packed_dir, out_dir=PROCESSED_DIR):
     if not parts:
         raise FileNotFoundError(f"no X100.npy.xz.part* files in {packed_dir}")
     dec = lzma.LZMADecompressor()
+    print(f"Unpacking {len(parts)} parts (1-3 minutes, progress below)...", flush=True)
     with open(os.path.join(out_dir, X_FILE), "wb") as out:
-        for p in parts:
+        for i, p in enumerate(parts, 1):
             with open(p, "rb") as f:
                 out.write(dec.decompress(f.read()))
+            print(f"  part {i}/{len(parts)} done", flush=True)
     for name in (DB_FILE, SCP_FILE):
         with open(os.path.join(packed_dir, name), "rb") as f_in, \
                 open(os.path.join(out_dir, name), "wb") as f_out:

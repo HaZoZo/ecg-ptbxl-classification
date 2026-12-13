@@ -63,7 +63,7 @@ Test set = fold 10 (2,158 ECGs). Decision thresholds tuned on fold 9. Full table
 │   ├── evaluate.py            # metrics, thresholds, plots, comparison table
 │   └── utils.py               # set_seed
 ├── models/                    # trained weights (large files: link to Google Drive / HF Hub)
-├── app/                       # Gradio demo (to do)
+├── app/                       # Streamlit demo app (to do)
 └── reports/
     ├── figures/               # all figures for the report and slides
     └── results/               # one JSON per model + comparison.csv
@@ -143,7 +143,7 @@ save_results("my_model_name", test_m, evaluate_multilabel(Yva, p_val, th),
 | *to assign* | 1-D CNN, CNN-LSTM, Grad-CAM | `04_cnn`, `06_cnn_lstm` |
 | *to assign* | RNN, LSTM, GRU | `05_rnn_lstm_gru` |
 | *to assign* | Attention, transfer learning, hyperparameter tuning | `07_attention_transfer` |
-| *to assign* | Demo app, deployment, repository, experiment tracking | `app/`, Hugging Face Space, README |
+| *to assign* | Demo app, deployment, repository, experiment tracking | `app/` (Streamlit, deployed on Streamlit Community Cloud), README |
 | Everyone | Report (≤ 10 pages) and slides (12–15) | `reports/` |
 
 ## Git workflow
