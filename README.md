@@ -38,6 +38,8 @@ Test set = fold 10 (2,158 ECGs). Decision thresholds tuned on fold 9. Full table
 |---|---|---|---|---|
 | Logistic regression | 196 hand-crafted features | 0.864 | 0.654 | `02_baseline` |
 | Random forest | 196 hand-crafted features | 0.862 | 0.646 | `02_baseline` |
+|ANN A: MLP | 196 hand-crafted features | 0.889 | 0.684 | `03_ann` |
+|ANN B: MLP | raw ECG flattened | 0.737 | 0.503 | `03_ann` |
 | *Literature: best deep models (Strodthoff et al., 2021)* | *raw ECG* | *≈ 0.93* | | |
 
 ## Repository structure
@@ -50,7 +52,7 @@ Test set = fold 10 (2,158 ECGs). Decision thresholds tuned on fold 9. Full table
 ├── notebooks/
 │   ├── 01_eda.ipynb           # exploratory data analysis            (done)
 │   ├── 02_baseline.ipynb      # classical baseline: features + LR/RF (done)
-│   ├── 03_ann.ipynb           # ANN / MLP                            (to do)
+│   ├── 03_ann.ipynb           # ANN / MLP                            (done)
 │   ├── 04_cnn.ipynb           # 1-D CNN (+ Grad-CAM)                 (to do)
 │   ├── 05_rnn_lstm_gru.ipynb  # RNN, LSTM, GRU                       (to do)
 │   ├── 06_cnn_lstm.ipynb      # CNN-LSTM combination                 (to do)
@@ -155,7 +157,7 @@ save_results("my_model_name", test_m, evaluate_multilabel(Yva, p_val, th),
 ## Declaration of AI assistance
 
 As required by the guide, the report must declare AI use. So far: Claude (Anthropic) helped write the shared `src/` code, the data packing script, notebooks `01_eda` and `02_baseline`, and this README; all code was run, checked and must be understood by the team. Add your own uses here as the project goes on.
-
+Claude (Anthropic) helped write notebook 03_ann (MLP on the hand-crafted features and on the raw signal). All code was run and checked by the author.
 ## References
 - Wagner P. et al. (2020). PTB-XL, a large publicly available electrocardiography dataset. *Scientific Data* 7, 154.
 - Strodthoff N., Wagner P., Schaeffter T., Samek W. (2021). Deep Learning for ECG Analysis: Benchmarks and Insights from PTB-XL. *IEEE JBHI* 25(5), 1519–1528.

@@ -1,3 +1,5 @@
-model,test_macro_auc,test_macro_f1,auc_NORM,auc_MI,auc_STTC,auc_CD,auc_HYP,val_macro_auc,family,input,train_time_s
-baseline_logreg_features,0.8639,0.6543,0.8816,0.8303,0.8762,0.8576,0.8739,0.871,classical,196 hand-crafted features,2
-baseline_random_forest_features,0.8623,0.6461,0.8896,0.8273,0.8739,0.8398,0.8812,0.8795,classical,196 hand-crafted features,28
+model,test_macro_auc,test_macro_f1,auc_NORM,auc_MI,auc_STTC,auc_CD,auc_HYP,val_macro_auc,family,input,train_time_s,params
+ann_features,0.8889,0.6844,0.9146,0.8552,0.9087,0.8768,0.889,0.8972,deep,196 hand-crafted features,46,85125.0
+baseline_logreg_features,0.8639,0.6543,0.8816,0.8303,0.8762,0.8576,0.8739,0.871,classical,196 hand-crafted features,2,
+baseline_random_forest_features,0.8623,0.6461,0.8896,0.8273,0.8739,0.8398,0.8812,0.8795,classical,196 hand-crafted features,28,
+ann_raw,0.737,0.5029,0.7934,0.6824,0.7325,0.6926,0.7839,0.7556,deep,"raw ECG flattened (12,000 values)",51,3106949.0
