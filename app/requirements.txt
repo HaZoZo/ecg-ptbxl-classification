@@ -1,0 +1,6 @@
+# Dependencies of the demo app only (used by Streamlit Community Cloud)
+streamlit>=1.45
+tensorflow-cpu>=2.15
+numpy
+pandas
+matplotlib

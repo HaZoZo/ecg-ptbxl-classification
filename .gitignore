@@ -4,8 +4,8 @@ data/processed/
 ptbxl_packed/
 *.zip
 
-# Large model files: store on Google Drive / Hugging Face and link them in models/README.md
-models/*.keras
+# Trained models: the .keras files of this project are small (< 10 MB each) and are committed.
+# Larger files (h5/pt checkpoints) stay out of Git.
 models/*.h5
 models/*.pt
 

@@ -171,13 +171,22 @@ class LeadStandardizer:
     """Zero mean / unit variance per lead, fitted on training data only."""
 
     def fit(self, X):
-        # float64 accumulation: float32 loses precision over ~17 million values per lead
-        self.mean_ = X.mean(axis=(0, 1), keepdims=True, dtype=np.float64).astype(np.float32)
-        self.std_ = (X.std(axis=(0, 1), keepdims=True, dtype=np.float64) + 1e-6).astype(np.float32)
+        # One lead at a time, accumulated in float64 (float32 loses precision over
+        # ~17 million values per lead; a full float64 copy would need ~1.6 GB).
+        c = X.shape[-1]
+        mean, std = np.zeros(c), np.zeros(c)
+        for j in range(c):
+            lead = X[..., j].astype(np.float64)
+            mean[j], std[j] = lead.mean(), lead.std()
+        self.mean_ = mean.reshape(1, 1, c).astype(np.float32)
+        self.std_ = (std + 1e-6).reshape(1, 1, c).astype(np.float32)
         return self
 
-    def transform(self, X):
-        return ((X - self.mean_) / self.std_).astype(np.float32)
+    def transform(self, X, inplace=False):
+        out = X if inplace else X.astype(np.float32, copy=True)
+        out -= self.mean_
+        out /= self.std_
+        return out
 
     def to_dict(self):
         """Save these numbers with a model: the app must use the same scaling."""
@@ -197,7 +206,7 @@ def load_splits(processed_dir=PROCESSED_DIR, drop_unlabeled=True, standardize=Tr
       training-set statistics (no information from val/test is used).
     """
     db = load_metadata(processed_dir)
-    X_all = load_signals(processed_dir)
+    X_all = load_signals(processed_dir, mmap=True)   # read from disk split by split (low memory)
     Y_all = multi_hot(db)
 
     keep = (db["n_labels"] > 0).values if drop_unlabeled else np.ones(len(db), bool)
@@ -209,14 +218,14 @@ def load_splits(processed_dir=PROCESSED_DIR, drop_unlabeled=True, standardize=Tr
     }
     out = {}
     for name, m in masks.items():
-        out[name] = {"X": X_all[m].astype(np.float32) / ADC_GAIN,
-                     "Y": Y_all[m],
-                     "meta": db[m].copy()}
+        X = X_all[np.where(m)[0]].astype(np.float32)
+        X *= 1.0 / ADC_GAIN                                  # in place: raw units -> millivolts
+        out[name] = {"X": X, "Y": Y_all[m], "meta": db[m].copy()}
     scaler = None
     if standardize:
         scaler = LeadStandardizer().fit(out["train"]["X"])
-        for name in out:
-            out[name]["X"] = scaler.transform(out[name]["X"])
+        for name in ("train", "val", "test"):
+            scaler.transform(out[name]["X"], inplace=True)
     out["scaler"] = scaler
 
     # Safety check: no patient may appear in two splits

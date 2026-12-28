@@ -30,15 +30,33 @@ An ECG can have several conditions at once, so this is a **multi-label** task (5
 - Licence: CC BY 4.0. Ethics: publication approved by the Institutional Ethics Committee (PTB-2020-1); data anonymised.
 - Split: the authors' patient-wise folds — folds 1–8 train (17,084 ECGs), fold 9 validation (2,146), fold 10 test (2,158). No patient appears in two splits.
 
-## Results so far
+## Results
 
-Test set = fold 10 (2,158 ECGs). Decision thresholds tuned on fold 9. Full table: `reports/results/comparison.csv`.
+Test set = fold 10 (2,158 ECGs from patients never seen in training). Decision thresholds tuned on fold 9 (validation). 95 % intervals: bootstrap over the test ECGs (1,000 resamples). Full table: `reports/results/final_comparison.csv`.
 
-| Model | Input | Test macro AUC | Test macro F1 | Notebook |
-|---|---|---|---|---|
-| Logistic regression | 196 hand-crafted features | 0.864 | 0.654 | `02_baseline` |
-| Random forest | 196 hand-crafted features | 0.862 | 0.646 | `02_baseline` |
-| *Literature: best deep models (Strodthoff et al., 2021)* | *raw ECG* | *≈ 0.93* | | |
+| Model | Parameters | Test macro AUC [95 % CI] | Test macro F1 | Training time | Notebook |
+|---|---|---|---|---|---|
+| **1-D CNN + augmentation** | 238 k | **0.928 [0.921–0.934]** | 0.742 | 17 min | `04` |
+| 1-D CNN | 238 k | 0.924 [0.917–0.931] | 0.744 | 22 min | `04` |
+| CNN-BiLSTM + attention | 96 k | 0.917 [0.909–0.924] | 0.734 | 16 min | `07` |
+| CNN-LSTM | 109 k | 0.913 [0.905–0.921] | 0.731 | 13 min | `06` |
+| GRU | 44 k | 0.902 [0.893–0.910] | 0.712 | 19 min | `05` |
+| ANN (features) | 85 k | 0.890 [0.882–0.898] | 0.684 | < 1 min | `03` |
+| Logistic regression (features) | – | 0.864 [0.855–0.873] | 0.654 | < 1 min | `02` |
+| Random forest (features) | – | 0.862 [0.852–0.872] | 0.643 | < 1 min | `02` |
+| LSTM | 57 k | 0.842 [0.832–0.852] | 0.629 | 18 min | `05` |
+| Simple RNN | 18 k | 0.769 [0.757–0.781] | 0.550 | 6 min | `05` |
+| ANN (raw ECG) | 803 k | 0.758 [0.746–0.770] | 0.522 | < 1 min | `03` |
+| *Literature: xresnet1d101 (Strodthoff et al., 2021)* | | *0.928* | | | |
+
+- **Ensemble of the top 3** (CNN + augmentation, CNN, CNN-BiLSTM + attention): 0.929 [0.922–0.936], macro F1 0.747: a negligible gain over the single CNN.
+- **Deep vs classical:** the best deep model (chosen on validation) beats the best classical model (random forest) by **+0.066** test macro AUC (paired bootstrap 95 % CI +0.058 to +0.074).
+- **Single lead (smartwatch, lead I):** 0.838 from scratch vs 0.833 with transfer from the 12-lead CNN (20 % of the data: 0.823 vs 0.823): one lead loses about 0.09 AUC, and transfer learning does not help here.
+- **Interpretability:** Grad-CAM (notebook 04) and attention weights (notebook 07) focus on the QRS complex and ST–T segment; 97 % of the attention falls on 10 % of the time steps.
+- **Error analysis (notebook 08):** robust to noisy recordings; less accurate for patients aged 70+ and for women (especially MI).
+
+**Demo app:** *link to add after deployment on Streamlit Community Cloud (steps in `app/README.md`).*
+**Report and slides:** `reports/report.pdf`, `reports/slides.pdf`.
 
 ## Repository structure
 
@@ -46,28 +64,38 @@ Test set = fold 10 (2,158 ECGs). Decision thresholds tuned on fold 9. Full table
 ├── README.md
 ├── requirements.txt
 ├── data/
-│   └── download_ptbxl.py      # downloads PTB-XL and builds data/processed/ (data itself is not in Git)
+│   ├── download_ptbxl.py         # downloads PTB-XL and builds data/processed/ (data itself is not in Git)
+│   └── prepare_ptbxl_packed.py   # packs the raw data into 20 small archives (team sharing)
 ├── notebooks/
-│   ├── 01_eda.ipynb           # exploratory data analysis            (done)
-│   ├── 02_baseline.ipynb      # classical baseline: features + LR/RF (done)
-│   ├── 03_ann.ipynb           # ANN / MLP                            (to do)
-│   ├── 04_cnn.ipynb           # 1-D CNN (+ Grad-CAM)                 (to do)
-│   ├── 05_rnn_lstm_gru.ipynb  # RNN, LSTM, GRU                       (to do)
-│   ├── 06_cnn_lstm.ipynb      # CNN-LSTM combination                 (to do)
-│   └── 07_attention_transfer.ipynb  # attention, transfer learning, tuning (to do)
-├── src/                       # shared code: ALWAYS use it, never copy it into notebooks
-│   ├── config.py              # paths, classes, folds, seed, colours
-│   ├── data.py                # loading, labels, split, standardisation
-│   ├── features.py            # hand-crafted features (baseline)
-│   ├── train.py               # Keras compile + callbacks (early stopping, TensorBoard, checkpoint)
-│   ├── evaluate.py            # metrics, thresholds, plots, comparison table
-│   └── utils.py               # set_seed
-├── models/                    # trained weights (large files: link to Google Drive / HF Hub)
-├── app/                       # Streamlit demo app (to do)
+│   ├── 01_eda.ipynb              # exploratory data analysis
+│   ├── 02_baseline.ipynb         # classical baseline: 196 hand-crafted features + logistic regression / random forest
+│   ├── 03_ann.ipynb              # ANN (MLP) on features and on the raw signal
+│   ├── 04_cnn.ipynb              # 1-D CNN: Keras Tuner search, data augmentation, Grad-CAM, app export
+│   ├── 05_rnn_lstm_gru.ipynb     # Simple RNN, LSTM, GRU
+│   ├── 06_cnn_lstm.ipynb         # CNN-LSTM hybrid
+│   ├── 07_attention_transfer.ipynb  # CNN-BiLSTM with attention; transfer learning 12 leads -> 1 lead
+│   └── 08_comparison.ipynb       # final comparison, bootstrap CIs, significance test, ensemble, error analysis
+├── src/                          # shared code used by every notebook
+│   ├── config.py                 # paths, classes, folds, seed, colours
+│   ├── data.py                   # loading, labels, patient-wise split, standardisation
+│   ├── features.py               # hand-crafted features (baseline)
+│   ├── models.py                 # all architectures (ANN, CNN, RNN/LSTM/GRU, CNN-LSTM, attention)
+│   ├── augment.py                # ECG data augmentation (scaling, noise, baseline wander, shift)
+│   ├── train.py                  # compile, callbacks (early stopping, TensorBoard, checkpoint), fit + evaluate
+│   ├── evaluate.py               # metrics, threshold tuning, plots, comparison table
+│   ├── interpret.py              # Grad-CAM for 1-D signals
+│   └── utils.py                  # set_seed
+├── models/                       # trained models (.keras, all < 10 MB)
+├── app/                          # Streamlit demo app (streamlit_app.py, model, examples)
 └── reports/
-    ├── figures/               # all figures for the report and slides
-    └── results/               # one JSON per model + comparison.csv
+    ├── report.pdf, slides.pdf
+    ├── figures/                  # all figures of the report and slides
+    └── results/                  # metrics (JSON), predictions (.npy), comparison tables (CSV)
 ```
+
+## Reproduce
+
+Every notebook can be run from top to bottom (**Runtime → Run all** on Colab). Order: `01` → `07` (any order after `02`), then `08`, which only reads the saved predictions in `reports/results/`. Total training time on a 2-core CPU: about 4 hours; much less on a Colab GPU. All runs use the seed 42 (`src.utils.set_seed`); TensorBoard logs are written to `logs/` (`tensorboard --logdir logs`).
 
 ## Setup
 
@@ -101,39 +129,6 @@ Then open the notebooks in Jupyter or VS Code.
 
 > Not yet tested on Colab: the `gdown` download, the Drive mount and the PhysioNet download (they cannot be reached from the environment where the code was developed). The `--packed` rebuild itself was tested on the full dataset.
 
-## How to add a model (for every team member)
-
-```python
-import tensorflow as tf
-from src.utils import set_seed; set_seed()            # after importing tensorflow
-from src.data import load_splits
-from src.train import compile_multilabel, default_callbacks, predict_proba
-from src.evaluate import tune_thresholds, evaluate_multilabel, save_results
-
-d = load_splits()                       # standardised X (n, 1000, 12), multi-hot Y (n, 5)
-Xtr, Ytr = d["train"]["X"], d["train"]["Y"]
-Xva, Yva = d["val"]["X"], d["val"]["Y"]
-Xte, Yte = d["test"]["X"], d["test"]["Y"]
-
-model = ...                              # must end with tf.keras.layers.Dense(5, activation="sigmoid")
-compile_multilabel(model, learning_rate=1e-3)
-history = model.fit(Xtr, Ytr, validation_data=(Xva, Yva), epochs=50, batch_size=128,
-                    callbacks=default_callbacks("my_model_name"))
-
-p_val, p_test = predict_proba(model, Xva), predict_proba(model, Xte)
-th = tune_thresholds(Yva, p_val)                         # thresholds from VALIDATION only
-test_m = evaluate_multilabel(Yte, p_test, th)
-save_results("my_model_name", test_m, evaluate_multilabel(Yva, p_val, th),
-             extra={"family": "deep", "params": model.count_params()})
-```
-
-**Rules that keep the comparison fair**
-- Same split, same preprocessing (`load_splits`), same metrics (`evaluate.py`).
-- Never tune anything on the test set; the test set is only used for the final number.
-- Fixed seed (`set_seed`), and write your hyperparameters in your notebook.
-- Plot learning curves (`history.history`) and comment on under/overfitting.
-- Commit **executed** notebooks (outputs visible), and the figures in `reports/figures/`.
-
 ## Team and roles
 
 | Member | Role | Deliverables |
@@ -154,7 +149,7 @@ save_results("my_model_name", test_m, evaluate_multilabel(Yva, p_val, th),
 
 ## Declaration of AI assistance
 
-As required by the guide, the report must declare AI use. So far: Claude (Anthropic) helped write the shared `src/` code, the data packing script, notebooks `01_eda` and `02_baseline`, and this README; all code was run, checked and must be understood by the team. Add your own uses here as the project goes on.
+As required by the project guide: Claude (Anthropic), an AI assistant, was used extensively in this project. Under Hazem Maalel's direction (choice of the topic and dataset, decisions at each step, data preparation on his computer, repository), Claude wrote most of the code (`src/`, the notebooks, the Streamlit app), ran the experiments in a cloud environment, and drafted the README, the report and the slides. The team reviewed the results and is responsible for understanding and defending all of the work. Each member adds their own use of AI tools here.
 
 ## References
 - Wagner P. et al. (2020). PTB-XL, a large publicly available electrocardiography dataset. *Scientific Data* 7, 154.

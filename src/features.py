@@ -56,14 +56,20 @@ def _rhythm_features(X, lead_index=1):
     return out, names
 
 
-def extract_features(X_mv):
+def extract_features(X_mv, chunk=2000):
     """All hand-crafted features: (n, 196) array + feature names (16 per lead x 12 + 4 rhythm).
 
+    Computed in chunks of 2,000 ECGs to keep memory low (the FFT of the whole
+    training set at once would need several GB).
     Missing values (no beats detected) are replaced by the column median.
     """
-    a, names_a = _per_lead_features(X_mv)
-    b, names_b = _rhythm_features(X_mv)
-    F = np.concatenate([a, b], axis=1).astype(np.float32)
+    parts = []
+    for start in range(0, len(X_mv), chunk):
+        Xc = np.asarray(X_mv[start:start + chunk], dtype=np.float32)
+        a, names_a = _per_lead_features(Xc)
+        b, names_b = _rhythm_features(Xc)
+        parts.append(np.concatenate([a, b], axis=1).astype(np.float32))
+    F = np.concatenate(parts)
     col_median = np.nanmedian(F, axis=0)
     idx = np.where(np.isnan(F))
     F[idx] = np.take(col_median, idx[1])
