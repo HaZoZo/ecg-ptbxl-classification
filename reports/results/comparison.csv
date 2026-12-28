@@ -1,3 +1,17 @@
-model,test_macro_auc,test_macro_f1,auc_NORM,auc_MI,auc_STTC,auc_CD,auc_HYP,val_macro_auc,family,input,train_time_s
-baseline_logreg_features,0.8639,0.6543,0.8816,0.8303,0.8762,0.8576,0.8739,0.871,classical,196 hand-crafted features,2
-baseline_random_forest_features,0.8623,0.6461,0.8896,0.8273,0.8739,0.8398,0.8812,0.8795,classical,196 hand-crafted features,28
+model,test_macro_auc,test_macro_f1,auc_NORM,auc_MI,auc_STTC,auc_CD,auc_HYP,val_macro_auc,family,input,train_time_s,params,epochs_run,best_epoch,learning_rate,batch_size,base_filters,first_kernel,dropout,dense,augmentation,cell,technique,train_fraction,members
+Ensemble_top3,0.9294,0.7468,0.9479,0.9293,0.9395,0.9203,0.9101,0.9343,ensemble,,,,,,,,,,,,,,,,"CNN_1D_augmented, CNN_1D, CNN_BiLSTM_Attention"
+CNN_1D_augmented,0.9283,0.7418,0.9458,0.9291,0.9351,0.9222,0.9092,0.9311,deep,raw ECG 1000 x 12,1044.0,238277.0,17.0,11.0,0.003,128.0,48.0,7.0,0.5,32.0,True,,,,
+CNN_1D,0.9241,0.7444,0.9467,0.9248,0.9336,0.9176,0.8977,0.9282,deep,raw ECG 1000 x 12,1336.0,238277.0,20.0,14.0,0.003,128.0,48.0,7.0,0.5,32.0,,,,,
+CNN_BiLSTM_Attention,0.9171,0.7336,0.9391,0.9088,0.9348,0.9032,0.8996,0.9251,deep,raw ECG 1000 x 12,977.0,96261.0,20.0,14.0,0.001,128.0,,,,,,,additive attention,,
+CNN_LSTM,0.9132,0.7313,0.9384,0.912,0.9238,0.9066,0.885,0.9211,deep,raw ECG 1000 x 12,789.0,108677.0,21.0,15.0,0.001,128.0,,,,,,,,,
+GRU,0.9017,0.7124,0.9342,0.886,0.926,0.8866,0.8755,0.9069,deep,raw ECG downsampled to 250 x 12,1127.0,44421.0,30.0,30.0,0.001,128.0,,,,,,gru,,,
+ANN_features,0.8898,0.6837,0.9156,0.8534,0.9086,0.8793,0.8924,0.8978,deep,196 hand-crafted features,23.0,85125.0,26.0,20.0,0.001,128.0,,,,,,,,,
+baseline_logreg_features,0.8639,0.6535,0.8816,0.8302,0.8762,0.8574,0.8739,0.871,classical,196 hand-crafted features,2.0,,,,,,,,,,,,,,
+baseline_random_forest_features,0.8623,0.6433,0.8896,0.8273,0.8739,0.8397,0.8811,0.8795,classical,196 hand-crafted features,31.0,,,,,,,,,,,,,,
+LSTM,0.8417,0.6294,0.9022,0.8034,0.8903,0.8064,0.8064,0.8519,deep,raw ECG downsampled to 250 x 12,1083.0,57221.0,30.0,29.0,0.001,128.0,,,,,,lstm,,,
+CNN_leadI_scratch_100pct,0.8384,0.6167,0.8885,0.7902,0.878,0.8209,0.8144,0.84,deep,lead I only,1948.0,234581.0,29.0,23.0,0.003,128.0,,,,,,,,1.0,
+CNN_leadI_transfer_100pct,0.8333,0.6146,0.8897,0.7808,0.8724,0.8167,0.807,0.835,deep,lead I only,1920.0,234581.0,30.0,24.0,0.0003,128.0,,,,,,,transfer learning from 12-lead CNN,1.0,
+CNN_leadI_transfer_20pct,0.8233,0.605,0.8836,0.7661,0.8637,0.8094,0.7936,0.8227,deep,lead I only,376.0,234581.0,30.0,24.0,0.0003,128.0,,,,,,,transfer learning from 12-lead CNN,0.2,
+CNN_leadI_scratch_20pct,0.8231,0.6046,0.8754,0.7693,0.8675,0.8105,0.793,0.8258,deep,lead I only,268.0,234581.0,24.0,18.0,0.003,128.0,,,,,,,,0.2,
+SimpleRNN,0.769,0.5504,0.8628,0.7368,0.8016,0.7344,0.7093,0.7665,deep,raw ECG downsampled to 250 x 12,382.0,17669.0,30.0,30.0,0.001,128.0,,,,,,rnn,,,
+ANN_raw,0.7577,0.5224,0.8216,0.703,0.7561,0.714,0.7939,0.7624,deep,"raw ECG (250 x 12, flattened)",33.0,802949.0,16.0,10.0,0.001,128.0,,,,,,,,,

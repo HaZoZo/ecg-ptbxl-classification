@@ -1,0 +1,24 @@
+{
+  "best_deep": "CNN_1D_augmented",
+  "best_deep_label": "1-D CNN + augmentation",
+  "best_cls": "baseline_random_forest_features",
+  "best_cls_label": "Random forest (features)",
+  "gain": 0.06595613645249221,
+  "gain_ci": [
+    0.057856295698620136,
+    0.07369045680031779
+  ],
+  "gain_share": 1.0,
+  "ensemble_members": [
+    "1-D CNN + augmentation",
+    "1-D CNN",
+    "CNN-BiLSTM + attention"
+  ],
+  "ensemble_test_auc": 0.929415547727473,
+  "ensemble_ci": [
+    0.9221912236256171,
+    0.9357247814135886
+  ],
+  "ensemble_f1": 0.746838778576673,
+  "ensemble_val_auc": 0.9342985559014633
+}
