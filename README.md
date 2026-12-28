@@ -1,3 +1,10 @@
+## Live Demo
+
+The ECG classification application is deployed on Streamlit Community Cloud.
+
+**[Launch the ECG Classification App](https://ecg-ptbxl-classification-eexnrsf6bwehkeykbuhbmp.streamlit.app/)**
+
+
 # Detecting heart conditions from 12-lead ECGs with deep learning (PTB-XL)
 
 Deep Learning final project (Prof. Aymen Ben Brik).
